@@ -14,7 +14,9 @@ from .issue import ShortIssue
 __all__ = ["Issue", "ShortIssue"]
 
 
-def issue_params(filter, state, labels, sort, direction, since):
+def issue_params(
+    filter, state, labels, sort, direction, since, per_page=None
+):
     params = {}
     if filter in ("assigned", "created", "mentioned", "subscribed", "all"):
         params["filter"] = filter
@@ -34,5 +36,8 @@ def issue_params(filter, state, labels, sort, direction, since):
     since = timestamp_parameter(since)
     if since:
         params["since"] = since
+
+    if per_page is not None:
+        params["per_page"] = per_page
 
     return params

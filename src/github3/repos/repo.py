@@ -2019,6 +2019,7 @@ class _Repository(models.GitHubCore):
         since=None,
         number=-1,
         etag=None,
+        per_page=None,
     ):
         """Iterate over issues on this repo based upon parameters passed.
 
@@ -2053,6 +2054,8 @@ class _Repository(models.GitHubCore):
             By default all issues are returned
         :param str etag:
             (optional), ETag from a previous request to the same endpoint
+        :param int per_page:
+            (optional), issues listing page size
         :returns:
             generator of issues
         :rtype:
@@ -2069,6 +2072,7 @@ class _Repository(models.GitHubCore):
             sort,
             direction,
             since,
+            per_page=per_page,
         )
 
         return self._iter(int(number), url, issues.ShortIssue, params, etag)
@@ -3576,6 +3580,7 @@ def repo_issue_params(
     since=None,
     number=-1,
     etag=None,
+    per_page=None,
 ):
     """Validate and filter issue method parameters in one place."""
     params = {"assignee": assignee, "mentioned": mentioned}
@@ -3583,6 +3588,8 @@ def repo_issue_params(
         params["milestone"] = milestone
     Repository._remove_none(params)
     params.update(
-        issues.issue_params(None, state, labels, sort, direction, since)
+        issues.issue_params(
+            None, state, labels, sort, direction, since, per_page
+        )
     )
     return params

@@ -230,3 +230,5 @@ Contributors
 - Daniel Diniz (@devdanzin)
 
 - Jonas Brand (@8R0WNI3)
+
+- jaden (@jaden2dev)

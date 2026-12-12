@@ -989,6 +989,18 @@ class TestGitHubIterators(helper.UnitIteratorHelper):
             url_for("issues"), params={"per_page": 100}, headers={}
         )
 
+    def test_issue_1290(self):
+        """Verify issues() accepts a per_page parameter.
+
+        https://github.com/sigmavirus24/github3.py/issues/1290
+        """
+        i = self.instance.issues(per_page=25)
+        self.get_next(i)
+
+        self.session.get.assert_called_once_with(
+            url_for("issues"), params={"per_page": 25}, headers={}
+        )
+
     def test_issues_with_params(self):
         """Show that issues can be filtered."""
         params = {
