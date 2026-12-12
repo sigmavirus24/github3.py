@@ -1228,6 +1228,7 @@ class GitHub(models.GitHubCore):
         since=None,
         number=-1,
         etag=None,
+        per_page=None,
     ):
         """List all of the authenticated user's (and organization's) issues.
 
@@ -1262,6 +1263,8 @@ class GitHub(models.GitHubCore):
             Default: -1 returns all issues
         :param str etag:
             (optional), ETag from a previous request to the same endpoint
+        :param int per_page:
+            (optional), issues listing page size
         :returns:
             generator of issues
         :rtype:
@@ -1270,7 +1273,7 @@ class GitHub(models.GitHubCore):
         url = self._build_url("issues")
         # issue_params will handle the since parameter
         params = issues.issue_params(
-            filter, state, labels, sort, direction, since
+            filter, state, labels, sort, direction, since, per_page
         )
         return self._iter(int(number), url, issues.ShortIssue, params, etag)
 
@@ -1288,6 +1291,7 @@ class GitHub(models.GitHubCore):
         since=None,
         number=-1,
         etag=None,
+        per_page=None,
     ):
         """List issues on owner/repository.
 
@@ -1330,6 +1334,8 @@ class GitHub(models.GitHubCore):
             Default: -1 returns all issues
         :param str etag:
             (optional), ETag from a previous request to the same endpoint
+        :param int per_page:
+            (optional), issues listing page size
         :returns:
             generator of issues
         :rtype:
@@ -1347,6 +1353,7 @@ class GitHub(models.GitHubCore):
                 sort,
                 direction,
                 since,
+                per_page=per_page,
             )
             return self._iter(
                 int(number), url, issues.ShortIssue, params=params, etag=etag
@@ -1700,6 +1707,7 @@ class GitHub(models.GitHubCore):
         since=None,
         number=-1,
         etag=None,
+        per_page=None,
     ):
         """Iterate over the organization's issues.
 
@@ -1736,6 +1744,8 @@ class GitHub(models.GitHubCore):
             -1, returns all available issues
         :param str etag:
             (optional), ETag from a previous request to the same endpoint
+        :param int per_page:
+            (optional), issues listing page size
         :returns:
             generator of issues
         :rtype:
@@ -1744,7 +1754,7 @@ class GitHub(models.GitHubCore):
         url = self._build_url("orgs", name, "issues")
         # issue_params will handle the since parameter
         params = issues.issue_params(
-            filter, state, labels, sort, direction, since
+            filter, state, labels, sort, direction, since, per_page
         )
         return self._iter(int(number), url, issues.ShortIssue, params, etag)
 
