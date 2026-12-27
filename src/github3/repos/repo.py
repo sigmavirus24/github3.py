@@ -1545,6 +1545,7 @@ class _Repository(models.GitHubCore):
         allow_squash_merge=None,
         allow_rebase_merge=None,
         has_projects=None,
+        visibility=None,
     ):
         """Edit this repository.
 
@@ -1598,6 +1599,9 @@ class _Repository(models.GitHubCore):
             (optional), If ``True``, enable projects for this repository.
             If ``False``, disable projects projects for this repository.
             API default: ``None`` - leave value unchanged.
+        :param str visibility:
+            (optional), Set the repository visibility to ``public``,
+            ``private``, or ``internal`` where supported.
         :returns:
             True if successful, False otherwise
         :rtype:
@@ -1618,6 +1622,7 @@ class _Repository(models.GitHubCore):
             "allow_squash_merge": allow_squash_merge,
             "allow_rebase_merge": allow_rebase_merge,
             "has_projects": has_projects,
+            "visibility": visibility,
         }
         self._remove_none(edit)
         json = None

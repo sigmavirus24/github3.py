@@ -580,6 +580,13 @@ class TestRepository(helper.UnitHelper):
             assert up_attr.called is True
             self.patch_called_with(url_for(), data=data)
 
+    def test_edit_visibility(self):
+        """Send repository visibility independently of the private flag."""
+        data = {"name": "hello-world", "visibility": "internal"}
+        with unittest.mock.patch.object(Repository, "_update_attributes"):
+            assert self.instance.edit(**data) is True
+            self.patch_called_with(url_for(), data=data)
+
     def test_edit_required_name(self):
         """Verify the request for editing a repository."""
         assert self.instance.edit(None) is False
