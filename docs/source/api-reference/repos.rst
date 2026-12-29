@@ -107,13 +107,16 @@ about `comments <http://developer.github.com/v3/repos/comments/>`_.
     :members:
 
 
-Deployment and Status Objects
------------------------------
+Deployment, Environment and Status Objects
+------------------------------------------
 
 .. autoclass:: github3.repos.deployment.Deployment
     :members:
 
 .. autoclass:: github3.repos.deployment.DeploymentStatus
+    :members:
+
+.. autoclass:: github3.repos.deployment.Environment
     :members:
 
 .. autoclass:: github3.repos.status.ShortStatus

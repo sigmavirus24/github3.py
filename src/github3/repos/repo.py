@@ -8,6 +8,7 @@ returned by GitHub.
 import base64
 import json as jsonlib
 import typing
+import urllib.parse
 
 import uritemplate as urit  # type: ignore
 
@@ -1479,6 +1480,101 @@ class _Repository(models.GitHubCore):
         url = self._build_url("deployments", base_url=self._api)
         i = self._iter(int(number), url, deployment.Deployment, etag=etag)
         return i
+
+    def environments(self, number=-1, etag=None):
+        """Iterate over this repository's deployment environments.
+
+        :param int number:
+            Number of environments to return. Defaults to -1 for all.
+        :param str etag:
+            ETag from a previous request for these environments.
+        :returns:
+            A generator of :class:`~github3.repos.deployment.Environment`.
+        """
+        url = self._build_url("environments", base_url=self._api)
+        return self._iter(
+            int(number),
+            url,
+            deployment.Environment,
+            etag=etag,
+            list_key="environments",
+        )
+
+    def _environment_url(self, name):
+        # Requests normalizes dot segments before sending the request.
+        if not name or name in (".", ".."):
+            raise ValueError("Environment name cannot be empty, '.' or '..'")
+        return self._build_url(
+            "environments",
+            urllib.parse.quote(name, safe=""),
+            base_url=self._api,
+        )
+
+    def environment(self, name):
+        """Retrieve one deployment environment.
+
+        :param str name:
+            The unencoded environment name.
+        :returns:
+            The requested :class:`~github3.repos.deployment.Environment`.
+        """
+        data = self._json(self._get(self._environment_url(name)), 200)
+        return self._instance_or_null(deployment.Environment, data)
+
+    @decorators.requires_auth
+    def create_or_update_environment(
+        self,
+        name,
+        *,
+        wait_timer=None,
+        prevent_self_review=None,
+        reviewers=...,
+        deployment_branch_policy=...,
+    ):
+        """Create or update a deployment environment and its protection rules.
+
+        :param str name:
+            The unencoded environment name.
+        :param int wait_timer:
+            Minutes to wait before a deployment job can start (0 to 43200).
+        :param bool prevent_self_review:
+            Prevent the user who started the job from approving it.
+        :param list reviewers:
+            Up to six dictionaries with a ``type`` (User or Team) and an
+            integer ``id``. Pass ``None`` to send an explicit null.
+        :param dict deployment_branch_policy:
+            A dictionary with ``protected_branches`` and
+            ``custom_branch_policies``. Pass ``None`` to allow all branches.
+        :returns:
+            The resulting :class:`~github3.repos.deployment.Environment`.
+        """
+        url = self._environment_url(name)
+        data = {
+            "wait_timer": wait_timer,
+            "prevent_self_review": prevent_self_review,
+        }
+        self._remove_none(data)
+        # These two options accept JSON null as well as omission.
+        if reviewers is not ...:
+            data["reviewers"] = reviewers
+        if deployment_branch_policy is not ...:
+            data["deployment_branch_policy"] = deployment_branch_policy
+        result = self._json(self._put(url, json=data), 200)
+        return self._instance_or_null(deployment.Environment, result)
+
+    @decorators.requires_auth
+    def delete_environment(self, name):
+        """Delete a deployment environment from this repository.
+
+        :param str name:
+            The unencoded environment name.
+        :returns:
+            True on deletion or False if the environment was not found.
+        :rtype:
+            bool
+        """
+        url = self._environment_url(name)
+        return self._boolean(self._delete(url), 204, 404)
 
     def directory_contents(self, directory_path, ref=None, return_as=list):
         """Get the contents of each file in ``directory_path``.

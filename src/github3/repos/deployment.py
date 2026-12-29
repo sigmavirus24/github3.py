@@ -4,6 +4,65 @@ from .. import users
 from ..models import GitHubCore
 
 
+class Environment(GitHubCore):
+    """A named deployment target and its protection settings.
+
+    .. attribute:: id
+
+        The numeric identifier of the environment.
+
+    .. attribute:: node_id
+
+        The GraphQL node identifier of the environment.
+
+    .. attribute:: name
+
+        The name used to target this environment in a deployment.
+
+    .. attribute:: html_url
+
+        The URL of this environment on GitHub.
+
+    .. attribute:: created_at
+
+        A :class:`~datetime.datetime` indicating when it was created.
+
+    .. attribute:: updated_at
+
+        A :class:`~datetime.datetime` indicating when it last changed.
+
+    .. attribute:: protection_rules
+
+        A list of rule dictionaries, including any nested reviewer data.
+
+    .. attribute:: deployment_branch_policy
+
+        The branch policy dictionary, or ``None`` if no policy was returned.
+
+    .. attribute:: can_admins_bypass
+
+        Whether administrators can bypass the protection rules, or
+        ``None`` if GitHub omitted this information.
+    """
+
+    def _update_attributes(self, environment):
+        self._api = environment["url"]
+        self.id = environment["id"]
+        self.node_id = environment["node_id"]
+        self.name = environment["name"]
+        self.html_url = environment["html_url"]
+        self.created_at = self._strptime(environment["created_at"])
+        self.updated_at = self._strptime(environment["updated_at"])
+        self.protection_rules = environment.get("protection_rules", [])
+        self.deployment_branch_policy = environment.get(
+            "deployment_branch_policy"
+        )
+        self.can_admins_bypass = environment.get("can_admins_bypass")
+
+    def _repr(self):
+        return f"<Environment [{self.name}]>"
+
+
 class Deployment(GitHubCore):
     """Representation of a deployment of a repository at a point in time.
 
