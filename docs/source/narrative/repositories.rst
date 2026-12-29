@@ -83,6 +83,37 @@ The output should look like
 
 
 
+Deployment Environments
+=======================
+
+Use the environment name as it appears on GitHub, even when it contains a
+slash. The client handles URL encoding for you.
+
+.. code-block:: python
+
+    for target in repository.environments():
+        print(target.name, target.protection_rules)
+
+    preview = repository.environment('preview/web')
+    print(preview.deployment_branch_policy)
+
+With the appropriate permissions, you can also create or update an
+environment. Only the options you supply are included in the request.
+For example, passing ``deployment_branch_policy=None`` explicitly allows
+deployments from all branches.
+
+.. code-block:: python
+
+    target = repository.create_or_update_environment(
+        'preview/web', wait_timer=10,
+        reviewers=[{'type': 'Team', 'id': team.id}],
+        prevent_self_review=True,
+    )
+
+To remove the environment, call
+``repository.delete_environment('preview/web')``.
+
+
 .. links
 .. _Repositories API:
     https://github.com/sigmavirus24/github3.py/pull/836
